@@ -18,14 +18,10 @@
     "dependencies": {
         "@hugeicons/core-free-icons": "catalog:",
         "@hugeicons/svelte": "catalog:",
-        "bits-ui": "catalog:",
-        "cn": "catalog:",
-        "tailwind-variants": "catalog:",
-        "vaul-svelte": "catalog:"
+        "tailwind-variants": "catalog:"
     },
     "devDependencies": {
         "@internationalized/date": "catalog:",
-        "@lucide/svelte": "^1.83.0",
         "@sveltejs/vite-plugin-svelte": "^7.2.0",
         "@types/node": "catalog:",
         "mode-watcher": "catalog:",
