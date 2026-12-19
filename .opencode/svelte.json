@@ -1,0 +1,7 @@
+{
+    "$schema": "https://svelte.dev/opencode/schema.json",
+    "mcp": {
+        "type": "remote",
+        "enabled": true
+    }
+}

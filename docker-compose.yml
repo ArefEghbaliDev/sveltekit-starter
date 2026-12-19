@@ -1,0 +1,228 @@
+# Single-VPS stack for the Fitness apps.
+# Postgres, Garage, the media worker, the three SvelteKit apps, and Caddy.
+# Only Caddy publishes ports to the internet; the database and object store
+# stay on loopback / the private Compose network.
+#
+# App images are built on your machine and loaded onto the VPS with
+# scripts/deploy-local.sh. Third-party images come straight from Docker Hub.
+# Nothing here pulls from GHCR.
+
+x-logging: &default-logging
+    driver: json-file
+    options:
+        max-size: "10m"
+        max-file: "3"
+
+x-healthcheck: &app-healthcheck
+    test:
+        [
+            "CMD",
+            "node",
+            "-e",
+            "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    # Landing applies migrations before it starts listening; allow extra time.
+    start_period: 60s
+
+# Containers reach Postgres over the Compose network, not localhost. The .env
+# DATABASE_URL stays pointed at localhost so host-run `vp dev` keeps working.
+x-database-url: &database-url postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+
+services:
+    postgres:
+        image: postgres:18-alpine
+        volumes:
+            - pgdata:/var/lib/postgresql
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+            POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+        # Host access is only for local development/administration.
+        ports:
+            - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        restart: unless-stopped
+        logging: *default-logging
+
+    garage:
+        image: dxflrs/garage:v2.5.0
+        entrypoint: ["/garage"]
+        command: ["server", "--single-node"]
+        restart: unless-stopped
+        volumes:
+            - garage-meta:/var/lib/garage/meta
+            - garage-data:/var/lib/garage/data
+            - ./infra/garage/garage.toml:/etc/garage.toml:ro
+        environment:
+            GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?set GARAGE_RPC_SECRET}
+            GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?set GARAGE_ADMIN_TOKEN}
+            GARAGE_METRICS_TOKEN: ${GARAGE_METRICS_TOKEN:?set GARAGE_METRICS_TOKEN}
+            RUST_LOG: ${GARAGE_LOG_LEVEL:-garage=info}
+        ports:
+            - "127.0.0.1:${GARAGE_S3_PORT:-3900}:3900"
+        logging: *default-logging
+
+    garage-init:
+        image: fitness-garage-init:${GARAGE_INIT_TAG:-latest}
+        pull_policy: never
+        depends_on:
+            garage:
+                condition: service_started
+        environment:
+            GARAGE_CONFIG_FILE: /etc/garage.toml
+            GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
+            GARAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:?set GARAGE_ACCESS_KEY_ID}
+            GARAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:?set GARAGE_SECRET_ACCESS_KEY}
+            GARAGE_BUCKET_ORIGINAL: ${GARAGE_BUCKET_ORIGINAL:-fitness-videos-original}
+            GARAGE_BUCKET_READY: ${GARAGE_BUCKET_READY:-fitness-videos-ready}
+            GARAGE_CORS_ORIGINS: ${GARAGE_CORS_ORIGINS:-http://localhost:5174,http://localhost:5175}
+        volumes:
+            - garage-meta:/var/lib/garage/meta
+            - ./infra/garage/garage.toml:/etc/garage.toml:ro
+        restart: "no"
+        logging: *default-logging
+
+    media-worker:
+        image: fitness-media-worker:${MEDIA_WORKER_TAG:-latest}
+        pull_policy: never
+        environment:
+            DATABASE_URL: *database-url
+            GARAGE_S3_ENDPOINT: garage:3900
+            GARAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID}
+            GARAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY}
+            GARAGE_REGION: garage
+            GARAGE_USE_SSL: "false"
+            GARAGE_BUCKET_ORIGINAL: ${GARAGE_BUCKET_ORIGINAL:-fitness-videos-original}
+            GARAGE_BUCKET_READY: ${GARAGE_BUCKET_READY:-fitness-videos-ready}
+        depends_on:
+            postgres:
+                condition: service_healthy
+            garage-init:
+                condition: service_completed_successfully
+        restart: unless-stopped
+        logging: *default-logging
+
+    landing:
+        image: fitness-landing:${APP_TAG:-latest}
+        pull_policy: never
+        environment:
+            NODE_ENV: production
+            PORT: 3000
+            HOST: 0.0.0.0
+            # The entrypoint applies pending migrations on boot.
+            RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+            ORIGIN: ${AUTH_URL:?set AUTH_URL}
+            AUTH_URL: ${AUTH_URL:?set AUTH_URL}
+            DATABASE_URL: *database-url
+            BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+            COACH_APP_URL: ${COACH_APP_URL:?set COACH_APP_URL}
+            TRAINEE_APP_URL: ${TRAINEE_APP_URL:?set TRAINEE_APP_URL}
+            COOKIE_DOMAIN: ${COOKIE_DOMAIN:?set COOKIE_DOMAIN}
+            OTP_API_KEY: ${OTP_API_KEY:?set OTP_API_KEY}
+            RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY}
+        depends_on:
+            postgres:
+                condition: service_healthy
+        healthcheck: *app-healthcheck
+        restart: unless-stopped
+        logging: *default-logging
+
+    coach:
+        image: fitness-coach:${APP_TAG:-latest}
+        pull_policy: never
+        environment:
+            NODE_ENV: production
+            PORT: 3000
+            HOST: 0.0.0.0
+            BODY_SIZE_LIMIT: 10M
+            ORIGIN: ${COACH_APP_URL:?set COACH_APP_URL}
+            AUTH_URL: ${AUTH_URL:?set AUTH_URL}
+            DATABASE_URL: *database-url
+            BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+            TRAINEE_APP_URL: ${TRAINEE_APP_URL:?set TRAINEE_APP_URL}
+            GARAGE_S3_ENDPOINT: garage:3900
+            GARAGE_S3_PUBLIC_ENDPOINT: ${GARAGE_S3_PUBLIC_ENDPOINT:-}
+            GARAGE_S3_PUBLIC_USE_SSL: ${GARAGE_S3_PUBLIC_USE_SSL:-true}
+            GARAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID}
+            GARAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY}
+            GARAGE_REGION: garage
+            GARAGE_USE_SSL: "false"
+            GARAGE_BUCKET_ORIGINAL: ${GARAGE_BUCKET_ORIGINAL:-fitness-videos-original}
+            GARAGE_BUCKET_READY: ${GARAGE_BUCKET_READY:-fitness-videos-ready}
+        depends_on:
+            postgres:
+                condition: service_healthy
+            garage-init:
+                condition: service_completed_successfully
+            # Landing applies migrations on boot; don't serve before it is up.
+            landing:
+                condition: service_healthy
+        healthcheck: *app-healthcheck
+        restart: unless-stopped
+        logging: *default-logging
+
+    trainee:
+        image: fitness-trainee:${APP_TAG:-latest}
+        pull_policy: never
+        environment:
+            NODE_ENV: production
+            PORT: 3000
+            HOST: 0.0.0.0
+            BODY_SIZE_LIMIT: 12M
+            ORIGIN: ${TRAINEE_APP_URL:?set TRAINEE_APP_URL}
+            AUTH_URL: ${AUTH_URL:?set AUTH_URL}
+            DATABASE_URL: *database-url
+            BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+            COACH_APP_URL: ${COACH_APP_URL:?set COACH_APP_URL}
+            GARAGE_S3_ENDPOINT: garage:3900
+            GARAGE_S3_PUBLIC_ENDPOINT: ${GARAGE_S3_PUBLIC_ENDPOINT:-}
+            GARAGE_S3_PUBLIC_USE_SSL: ${GARAGE_S3_PUBLIC_USE_SSL:-true}
+            GARAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID}
+            GARAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY}
+            GARAGE_REGION: garage
+            GARAGE_USE_SSL: "false"
+            GARAGE_BUCKET_ORIGINAL: ${GARAGE_BUCKET_ORIGINAL:-fitness-videos-original}
+            GARAGE_BUCKET_READY: ${GARAGE_BUCKET_READY:-fitness-videos-ready}
+        depends_on:
+            postgres:
+                condition: service_healthy
+            garage-init:
+                condition: service_completed_successfully
+            # Landing applies migrations on boot; don't serve before it is up.
+            landing:
+                condition: service_healthy
+        healthcheck: *app-healthcheck
+        restart: unless-stopped
+        logging: *default-logging
+
+    caddy:
+        image: caddy:2-alpine
+        restart: unless-stopped
+        ports:
+            - "80:80"
+            - "443:443"
+            - "443:443/udp"
+        volumes:
+            - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+            - caddy_data:/data
+            - caddy_config:/config
+        depends_on:
+            - landing
+            - coach
+            - trainee
+            - garage
+        logging: *default-logging
+
+volumes:
+    pgdata:
+    garage-meta:
+    garage-data:
+    caddy_data:
+    caddy_config:

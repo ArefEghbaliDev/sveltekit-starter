@@ -1,0 +1,31 @@
+# Local image builds. Images are tagged with the plain names
+# docker-compose.yml expects (fitness-*:${IMAGE_TAG}) and shipped to the VPS
+# with scripts/deploy-local.sh.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml build
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d
+services:
+    garage-init:
+        build:
+            context: ./infra/garage/init
+        image: fitness-garage-init:${GARAGE_INIT_TAG:-latest}
+    media-worker:
+        build:
+            context: ./apps/media-worker
+            dockerfile: Dockerfile
+        image: fitness-media-worker:${MEDIA_WORKER_TAG:-latest}
+    landing:
+        build:
+            context: .
+            dockerfile: apps/landing-page/Dockerfile
+        image: fitness-landing:${APP_TAG:-latest}
+    coach:
+        build:
+            context: .
+            dockerfile: apps/coach/Dockerfile
+        image: fitness-coach:${APP_TAG:-latest}
+    trainee:
+        build:
+            context: .
+            dockerfile: apps/trainee/Dockerfile
+        image: fitness-trainee:${APP_TAG:-latest}

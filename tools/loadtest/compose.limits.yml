@@ -1,0 +1,51 @@
+# Load-test overrides: squeeze the stack into a 1 vCPU / 2 GB envelope and
+# publish the app ports on localhost so k6 can drive them directly.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml \
+#     -f tools/loadtest/compose.limits.yml up -d postgres garage garage-init \
+#     media-worker landing coach trainee
+#
+# The CPU and memory numbers are a budget split, not a hard project-wide
+# cgroup: they sum to 1.00 CPU / 2000 MB. Re-balance them in this file if a
+# service gets OOM-killed or sits at 100% of its quota (see README.md).
+services:
+    postgres:
+        cpus: "0.25"
+        mem_limit: 512m
+    garage:
+        cpus: "0.04"
+        mem_limit: 192m
+    media-worker:
+        cpus: "0.03"
+        mem_limit: 80m
+    landing:
+        cpus: "0.14"
+        mem_limit: 320m
+        ports:
+            - "127.0.0.1:5173:3000"
+        environment:
+            AUTH_URL: http://localhost:5173
+            ORIGIN: http://localhost:5173
+            COACH_APP_URL: http://localhost:5174
+            TRAINEE_APP_URL: http://localhost:5175
+            COOKIE_DOMAIN: localhost
+    coach:
+        cpus: "0.27"
+        mem_limit: 448m
+        ports:
+            - "127.0.0.1:5174:3000"
+        environment:
+            AUTH_URL: http://localhost:5173
+            ORIGIN: http://localhost:5174
+            TRAINEE_APP_URL: http://localhost:5175
+            COOKIE_DOMAIN: localhost
+    trainee:
+        cpus: "0.27"
+        mem_limit: 448m
+        ports:
+            - "127.0.0.1:5175:3000"
+        environment:
+            AUTH_URL: http://localhost:5173
+            ORIGIN: http://localhost:5175
+            COACH_APP_URL: http://localhost:5174
+            COOKIE_DOMAIN: localhost

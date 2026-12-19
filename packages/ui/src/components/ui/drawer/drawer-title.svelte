@@ -1,0 +1,13 @@
+<script lang="ts">
+    import { Drawer as DrawerPrimitive } from "vaul-svelte";
+    import { cn } from "../../../utils.ts";
+
+    let { ref = $bindable(null), class: className, ...restProps }: DrawerPrimitive.TitleProps = $props();
+</script>
+
+<DrawerPrimitive.Title
+    bind:ref
+    data-slot="drawer-title"
+    class={cn("text-foreground font-medium prose prose-lg", className)}
+    {...restProps}
+/>

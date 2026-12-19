@@ -1,0 +1,29 @@
+# Local-only importer for the public movement video library.
+# Not part of the production stack or the CI image build; it runs on your
+# machine and reaches the deployed Postgres/Garage through an SSH tunnel.
+#
+# Requires a local .env.import (gitignored):
+#   DATABASE_URL=postgres://USER:PASS@127.0.0.1:5432/DB
+#   GARAGE_S3_ENDPOINT=127.0.0.1:3900
+#   GARAGE_ACCESS_KEY_ID=...
+#   GARAGE_SECRET_ACCESS_KEY=...
+#   GARAGE_BUCKET_ORIGINAL=fitness-videos-original
+#   GARAGE_BUCKET_READY=fitness-videos-ready
+#
+#   docker compose -f docker-compose.import.yml build
+#   docker compose -f docker-compose.import.yml run --rm importer --dry-run --limit 3
+#   docker compose -f docker-compose.import.yml run --rm importer
+
+services:
+    importer:
+        build:
+            context: ./scripts/public-videos
+        # Linux only: lets the container use the SSH tunnel bound to 127.0.0.1.
+        network_mode: host
+        working_dir: /app/packages/db
+        volumes:
+            - .:/app:ro
+            - ./public-videos:/videos:ro
+        env_file:
+            - .env.import
+        entrypoint: ["/app/scripts/public-videos/import.sh"]

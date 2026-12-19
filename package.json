@@ -1,0 +1,31 @@
+{
+    "name": "@fitness",
+    "version": "4.2.4",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "ready": "vp check && vp run -r test && vp run -r build",
+        "dev": "vp run coach#dev",
+        "test": "vp run -r test",
+        "test:integration": "vp run coach#test:unit && vp run trainee#test:unit",
+        "test:e2e": "vp run e2e#test:e2e",
+        "version:bump": "bash scripts/bump-version.sh",
+        "prepare": "vp config"
+    },
+    "devDependencies": {
+        "@rsvelte/oxlint-plugin": "catalog:",
+        "@vitejs/devtools": "catalog:",
+        "oxlint": "catalog:",
+        "vite-plus": "catalog:"
+    },
+    "devEngines": {
+        "packageManager": {
+            "name": "pnpm",
+            "version": "12.14.0",
+            "onFail": "download"
+        }
+    },
+    "engines": {
+        "node": ">=22.18.0"
+    }
+}

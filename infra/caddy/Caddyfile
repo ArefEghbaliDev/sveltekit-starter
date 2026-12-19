@@ -1,0 +1,23 @@
+gymlab.ir {
+    encode zstd gzip
+    reverse_proxy landing:3000
+}
+
+coach.gymlab.ir {
+    encode zstd gzip
+    reverse_proxy coach:3000
+}
+
+app.gymlab.ir {
+    encode zstd gzip
+    reverse_proxy trainee:3000
+}
+
+# Garage's S3 API. Caddy preserves the Host header, which SigV4 needs.
+s3.gymlab.ir {
+    reverse_proxy garage:3900 {
+        transport http {
+            compression off
+        }
+    }
+}

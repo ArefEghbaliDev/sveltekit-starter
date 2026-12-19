@@ -1,0 +1,28 @@
+{
+    "npm.scriptRunner": "vp",
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "[javascript]": {
+        "editor.defaultFormatter": "oxc.oxc-vscode"
+    },
+    "[javascriptreact]": {
+        "editor.defaultFormatter": "oxc.oxc-vscode"
+    },
+    "[typescript]": {
+        "editor.defaultFormatter": "oxc.oxc-vscode"
+    },
+    "[typescriptreact]": {
+        "editor.defaultFormatter": "oxc.oxc-vscode"
+    },
+    "oxc.disableNestedConfig": true,
+    "oxc.fmt.disableNestedConfig": true,
+    "oxc.path.node": "/home/aref/.local/share/vite-plus/bin/node",
+    "editor.formatOnSave": true,
+    "prettier.enable": false,
+    "biome.enabled": false,
+    "editor.formatOnSaveMode": "file",
+    "editor.codeActionsOnSave": {
+        "source.fixAll": "explicit"
+    },
+    "js/ts.experimental.useTsgo": false,
+    "tailwindCSS.experimental.classRegex": [["tv\\(([^)]*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"]]
+}

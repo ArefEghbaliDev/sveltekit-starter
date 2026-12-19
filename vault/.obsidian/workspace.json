@@ -1,0 +1,193 @@
+{
+    "main": {
+        "id": "2ca50d81e42e1416",
+        "type": "split",
+        "children": [
+            {
+                "id": "b671ac3d09f42bb1",
+                "type": "tabs",
+                "children": [
+                    {
+                        "id": "0dc2b9ed88568a7c",
+                        "type": "leaf",
+                        "state": {
+                            "type": "markdown",
+                            "state": {
+                                "file": "TODO.md",
+                                "mode": "source",
+                                "source": false
+                            },
+                            "icon": "lucide-file",
+                            "title": "TODO"
+                        }
+                    }
+                ]
+            }
+        ],
+        "direction": "vertical"
+    },
+    "left": {
+        "id": "797c192ec68717d1",
+        "type": "split",
+        "children": [
+            {
+                "id": "f6868f1b9e14ee01",
+                "type": "tabs",
+                "children": [
+                    {
+                        "id": "1ba8b277c47382b0",
+                        "type": "leaf",
+                        "state": {
+                            "type": "file-explorer",
+                            "state": {
+                                "sortOrder": "alphabetical",
+                                "autoReveal": false,
+                                "showSearch": false,
+                                "searchQuery": ""
+                            },
+                            "icon": "lucide-folder-closed",
+                            "title": "Files"
+                        }
+                    },
+                    {
+                        "id": "5b6863cea202f9a5",
+                        "type": "leaf",
+                        "state": {
+                            "type": "search",
+                            "state": {
+                                "query": "",
+                                "matchingCase": false,
+                                "explainSearch": false,
+                                "collapseAll": false,
+                                "extraContext": false,
+                                "sortOrder": "alphabetical"
+                            },
+                            "icon": "lucide-search",
+                            "title": "Search"
+                        }
+                    },
+                    {
+                        "id": "0f91638032a14cf0",
+                        "type": "leaf",
+                        "state": {
+                            "type": "bookmarks",
+                            "state": {
+                                "showSearch": false,
+                                "searchQuery": ""
+                            },
+                            "icon": "lucide-bookmark",
+                            "title": "Bookmarks"
+                        }
+                    }
+                ]
+            }
+        ],
+        "direction": "horizontal",
+        "width": 300
+    },
+    "right": {
+        "id": "430f3b4b10690e67",
+        "type": "split",
+        "children": [
+            {
+                "id": "0ca371c253f866fe",
+                "type": "tabs",
+                "children": [
+                    {
+                        "id": "476667f0643d9c70",
+                        "type": "leaf",
+                        "state": {
+                            "type": "backlink",
+                            "state": {
+                                "file": "Ideas.md",
+                                "collapseAll": false,
+                                "extraContext": false,
+                                "sortOrder": "alphabetical",
+                                "showSearch": false,
+                                "searchQuery": "",
+                                "backlinkCollapsed": false,
+                                "unlinkedCollapsed": true
+                            },
+                            "icon": "links-coming-in",
+                            "title": "Backlinks"
+                        }
+                    },
+                    {
+                        "id": "b0ee33eb825dee87",
+                        "type": "leaf",
+                        "state": {
+                            "type": "outgoing-link",
+                            "state": {
+                                "file": "Ideas.md",
+                                "linksCollapsed": false,
+                                "unlinkedCollapsed": true
+                            },
+                            "icon": "links-going-out",
+                            "title": "Outgoing links"
+                        }
+                    },
+                    {
+                        "id": "02f234883fb2c48d",
+                        "type": "leaf",
+                        "state": {
+                            "type": "tag",
+                            "state": {
+                                "sortOrder": "frequency",
+                                "useHierarchy": true,
+                                "showSearch": false,
+                                "searchQuery": ""
+                            },
+                            "icon": "lucide-tags",
+                            "title": "Tags"
+                        }
+                    },
+                    {
+                        "id": "9e6e869d48d1f743",
+                        "type": "leaf",
+                        "state": {
+                            "type": "all-properties",
+                            "state": {
+                                "sortOrder": "frequency",
+                                "showSearch": false,
+                                "searchQuery": ""
+                            },
+                            "icon": "lucide-archive",
+                            "title": "All properties"
+                        }
+                    },
+                    {
+                        "id": "08fab62684aba880",
+                        "type": "leaf",
+                        "state": {
+                            "type": "outline",
+                            "state": {
+                                "file": "Ideas.md",
+                                "followCursor": false,
+                                "showSearch": false,
+                                "searchQuery": ""
+                            },
+                            "icon": "lucide-list",
+                            "title": "Outline"
+                        }
+                    }
+                ]
+            }
+        ],
+        "direction": "horizontal",
+        "width": 300,
+        "collapsed": true
+    },
+    "left-ribbon": {
+        "hiddenItems": {
+            "switcher:Open quick switcher": false,
+            "graph:Open graph view": false,
+            "canvas:Create new canvas": false,
+            "daily-notes:Open today's daily note": false,
+            "templates:Insert template": false,
+            "command-palette:Open command palette": false,
+            "bases:Create new base": false
+        }
+    },
+    "active": "0dc2b9ed88568a7c",
+    "lastOpenFiles": ["Done.md", "TODO.md", "BrainStorming.md", "Ideas.md", "Welcome.md"]
+}

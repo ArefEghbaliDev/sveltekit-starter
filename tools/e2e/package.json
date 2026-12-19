@@ -1,0 +1,22 @@
+{
+    "name": "e2e",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test:e2e": "playwright test",
+        "test:e2e:ui": "playwright test --ui"
+    },
+    "dependencies": {
+        "@fitness/db": "workspace:*",
+        "pg": "catalog:"
+    },
+    "devDependencies": {
+        "@playwright/test": "catalog:",
+        "@types/node": "catalog:",
+        "@types/pg": "catalog:",
+        "better-auth": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:"
+    }
+}
