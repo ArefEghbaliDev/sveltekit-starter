@@ -18,10 +18,6 @@
         "db:migrate": "drizzle-kit migrate",
         "db:migrate:runtime": "node src/migrate.ts",
         "db:seed": "node --env-file-if-exists=../../.env src/seed.ts",
-        "db:seed:dev": "node --env-file-if-exists=../../.env src/seed-dev.ts",
-        "db:seed:loadtest": "node --env-file-if-exists=../../.env src/seed-loadtest.ts",
-        "db:seed:public-videos": "node --env-file-if-exists=../../.env src/seed-public-videos.ts",
-        "db:seed:public-movements": "node --env-file-if-exists=../../.env src/seed-public-movements.ts",
         "prepublishOnly": "vp run build"
     },
     "dependencies": {
